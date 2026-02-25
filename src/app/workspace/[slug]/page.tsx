@@ -14,10 +14,12 @@ import { useSSE } from '@/hooks/useSSE';
 import { debug } from '@/lib/debug';
 import type { Task, Workspace } from '@/lib/types';
 
+const POLL_EVENTS_MS = 30000;
+const POLL_TASKS_MS = 60000;
+
 export default function WorkspacePage() {
   const params = useParams();
   const slug = params.slug as string;
-  
   const {
     setAgents,
     setTasks,
@@ -30,50 +32,57 @@ export default function WorkspacePage() {
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [notFound, setNotFound] = useState(false);
 
-  // Connect to SSE for real-time updates
   useSSE();
 
-  // Load workspace data
+  // Load workspace by slug (cancel on slug change or unmount)
   useEffect(() => {
+    const ac = new AbortController();
+    setNotFound(false);
+
     async function loadWorkspace() {
       try {
-        const res = await fetch(`/api/workspaces/${slug}`);
+        const res = await fetch(`/api/workspaces/${slug}`, { signal: ac.signal });
         if (res.ok) {
           const data = await res.json();
-          setWorkspace(data);
+          if (!ac.signal.aborted) setWorkspace(data);
         } else if (res.status === 404) {
-          setNotFound(true);
-          setIsLoading(false);
+          if (!ac.signal.aborted) {
+            setNotFound(true);
+            setIsLoading(false);
+          }
           return;
         }
-      } catch (error) {
-        console.error('Failed to load workspace:', error);
-        setNotFound(true);
-        setIsLoading(false);
-        return;
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return;
+        console.error('Failed to load workspace:', err);
+        if (!ac.signal.aborted) {
+          setNotFound(true);
+          setIsLoading(false);
+        }
       }
     }
 
     loadWorkspace();
+    return () => ac.abort();
   }, [slug, setIsLoading]);
 
-  // Load workspace-specific data
+  // Load workspace-specific data and polling (cancel on workspace change or unmount)
   useEffect(() => {
     if (!workspace) return;
-    
+
     const workspaceId = workspace.id;
+    const ac = new AbortController();
+    const { signal } = ac;
 
     async function loadData() {
       try {
         debug.api('Loading workspace data...', { workspaceId });
-        
-        // Fetch workspace-scoped data
         const [agentsRes, tasksRes, eventsRes] = await Promise.all([
-          fetch(`/api/agents?workspace_id=${workspaceId}`),
-          fetch(`/api/tasks?workspace_id=${workspaceId}`),
-          fetch('/api/events'),
+          fetch(`/api/agents?workspace_id=${workspaceId}`, { signal }),
+          fetch(`/api/tasks?workspace_id=${workspaceId}`, { signal }),
+          fetch('/api/events', { signal }),
         ]);
-
+        if (signal.aborted) return;
         if (agentsRes.ok) setAgents(await agentsRes.json());
         if (tasksRes.ok) {
           const tasksData = await tasksRes.json();
@@ -81,89 +90,78 @@ export default function WorkspacePage() {
           setTasks(tasksData);
         }
         if (eventsRes.ok) setEvents(await eventsRes.json());
-      } catch (error) {
-        console.error('Failed to load data:', error);
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return;
+        console.error('Failed to load data:', err);
       } finally {
-        setIsLoading(false);
+        if (!signal.aborted) setIsLoading(false);
       }
     }
 
-    // Check OpenClaw connection separately (non-blocking)
     async function checkOpenClaw() {
       try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5000);
-
-        const openclawRes = await fetch('/api/openclaw/status', { signal: controller.signal });
+        const openclawAc = new AbortController();
+        const timeoutId = setTimeout(() => openclawAc.abort(), 5000);
+        const openclawRes = await fetch('/api/openclaw/status', { signal: openclawAc.signal });
         clearTimeout(timeoutId);
-
+        if (signal.aborted) return;
         if (openclawRes.ok) {
           const status = await openclawRes.json();
           setIsOnline(status.connected);
         }
       } catch {
-        setIsOnline(false);
+        if (!signal.aborted) setIsOnline(false);
       }
     }
 
     loadData();
     checkOpenClaw();
 
-    // SSE is the primary real-time mechanism - these are fallback polls with longer intervals
-    // to reduce server load while providing redundancy
-
-    // Poll for events every 30 seconds (SSE fallback - increased from 5s)
-    const eventPoll = setInterval(async () => {
+    // Single 30s interval: events + OpenClaw status (SSE fallback)
+    const eventAndConnectionPoll = setInterval(async () => {
+      if (signal.aborted) return;
       try {
-        const res = await fetch('/api/events?limit=20');
-        if (res.ok) {
-          setEvents(await res.json());
+        const [eventsRes, statusRes] = await Promise.all([
+          fetch('/api/events?limit=20'),
+          fetch('/api/openclaw/status'),
+        ]);
+        if (signal.aborted) return;
+        if (eventsRes.ok) setEvents(await eventsRes.json());
+        if (statusRes.ok) {
+          const status = await statusRes.json();
+          setIsOnline(status.connected);
         }
-      } catch (error) {
-        console.error('Failed to poll events:', error);
+      } catch (err) {
+        if (!signal.aborted) setIsOnline(false);
       }
-    }, 30000); // Increased from 5000 to 30000
+    }, POLL_EVENTS_MS);
 
-    // Poll tasks as SSE fallback every 60 seconds (increased from 10s)
     const taskPoll = setInterval(async () => {
+      if (signal.aborted) return;
       try {
         const res = await fetch(`/api/tasks?workspace_id=${workspaceId}`);
-        if (res.ok) {
+        if (!signal.aborted && res.ok) {
           const newTasks: Task[] = await res.json();
           const currentTasks = useMissionControl.getState().tasks;
-
-          const hasChanges = newTasks.length !== currentTasks.length ||
+          const hasChanges =
+            newTasks.length !== currentTasks.length ||
             newTasks.some((t) => {
-              const current = currentTasks.find(ct => ct.id === t.id);
+              const current = currentTasks.find((ct: Task) => ct.id === t.id);
               return !current || current.status !== t.status;
             });
-
           if (hasChanges) {
             debug.api('[FALLBACK] Task changes detected via polling, updating store');
             setTasks(newTasks);
           }
         }
-      } catch (error) {
-        console.error('Failed to poll tasks:', error);
+      } catch (err) {
+        if (!signal.aborted) console.error('Failed to poll tasks:', err);
       }
-    }, 60000); // Increased from 10000 to 60000
-
-    // Check OpenClaw connection every 30 seconds (kept as-is for monitoring)
-    const connectionCheck = setInterval(async () => {
-      try {
-        const res = await fetch('/api/openclaw/status');
-        if (res.ok) {
-          const status = await res.json();
-          setIsOnline(status.connected);
-        }
-      } catch {
-        setIsOnline(false);
-      }
-    }, 30000);
+    }, POLL_TASKS_MS);
 
     return () => {
-      clearInterval(eventPoll);
-      clearInterval(connectionCheck);
+      ac.abort();
+      clearInterval(eventAndConnectionPoll);
       clearInterval(taskPoll);
     };
   }, [workspace, setAgents, setTasks, setEvents, setIsOnline, setIsLoading]);
