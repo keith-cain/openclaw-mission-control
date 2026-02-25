@@ -2,99 +2,80 @@
   <img src="mission-control.png" alt="Mission Control" width="600" />
 </p>
 
-<h1 align="center">🦞 Mission Control</h1>
+<h1 align="center">🦞 OpenClaw Mission Control 🦞</h1>
 
 <p align="center">
-  <strong>AI Agent Orchestration Dashboard</strong><br>
-  Create tasks. Plan with AI. Dispatch to agents. Watch them work.
+  <strong>AI Agent Orchestration Dashboard</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0-blue?style=flat-square" alt="Version" />
-  <img src="https://img.shields.io/badge/Next.js-14-black?style=flat-square&logo=next.js" alt="Next.js" />
-  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/SQLite-3-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite" />
-  <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT License" />
-</p>
-
-<p align="center">
-  <a href="https://missioncontrol.ghray.com"><strong>🎮 Live Demo</strong></a> •
-  <a href="#-quick-start">Quick Start</a> •
-  <a href="#-docker">Docker</a> •
-  <a href="#-features">Features</a> •
-  <a href="#-how-it-works">How It Works</a> •
-  <a href="#-configuration">Configuration</a> •
-  <a href="#-contributors">Contributors</a>
+  Create tasks, plan with AI, dispatch to agents, and monitor execution in real time.
 </p>
 
 ---
 
-## ✨ Features
+## Overview
 
-🎯 **Task Management** — Kanban board with drag-and-drop across 7 status columns
-
-🧠 **AI Planning** — Interactive Q&A flow where AI asks clarifying questions before starting work
-
-🤖 **Agent System** — Auto-creates specialized agents, assigns tasks, tracks progress in real-time
-
-🔗 **Gateway Agent Discovery** — Import existing agents from your OpenClaw Gateway with one click — no need to recreate them
-
-🔌 **OpenClaw Integration** — WebSocket connection to [OpenClaw Gateway](https://github.com/openclaw/openclaw) for AI agent orchestration
-
-🐳 **Docker Ready** — Production-optimized Dockerfile and docker-compose for easy deployment
-
-🔒 **Security First** — Bearer token auth, HMAC webhooks, Zod validation, path traversal protection, security headers
-
-📡 **Live Feed** — Real-time event stream showing agent activity, task updates, and system events
-
-🌐 **Multi-Machine** — Run the dashboard and AI agents on different computers (supports Tailscale for remote)
+Mission Control is a web-based dashboard for orchestrating AI agents via the [OpenClaw Gateway](https://github.com/openclaw/openclaw). It provides task management, AI-assisted planning, agent assignment, and real-time visibility into agent activity. The dashboard runs as a Next.js application and communicates with the gateway over WebSocket.
 
 ---
 
-## 🏗 Architecture
+## Features
+
+| Feature | Description |
+|--------|-------------|
+| **Task Management** | Kanban board with drag-and-drop across seven status columns |
+| **AI Planning** | Interactive Q&A flow; the AI asks clarifying questions before work begins |
+| **Agent System** | Automatic creation of specialized agents, task assignment, and real-time progress tracking |
+| **Gateway Agent Discovery** | Import existing agents from OpenClaw Gateway with one click |
+| **OpenClaw Integration** | WebSocket connection to OpenClaw Gateway for agent orchestration |
+| **Docker** | Production-oriented Dockerfile and Docker Compose for deployment |
+| **Security** | Bearer token authentication, HMAC webhooks, Zod validation, path traversal protection, security headers |
+| **Live Feed** | Real-time event stream for agent activity, task updates, and system events |
+| **Multi-Machine** | Run the dashboard and agents on different hosts (Tailscale supported for remote access) |
+
+---
+
+## Architecture
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│                       YOUR MACHINE                           │
-│                                                              │
-│  ┌─────────────────┐          ┌──────────────────────────┐  │
-│  │ Mission Control  │◄────────►│    OpenClaw Gateway      │  │
-│  │   (Next.js)      │   WS     │  (AI Agent Runtime)      │  │
-│  │   Port 4000      │          │  Port 18789              │  │
-│  └────────┬─────────┘          └───────────┬──────────────┘  │
-│           │                                │                  │
-│           ▼                                ▼                  │
-│  ┌─────────────────┐          ┌──────────────────────────┐  │
-│  │     SQLite       │          │     AI Provider          │  │
-│  │    Database      │          │  (Anthropic / OpenAI)    │  │
-│  └─────────────────┘          └──────────────────────────┘  │
+│                       YOUR MACHINE                            │
+│                                                               │
+│  ┌─────────────────┐          ┌──────────────────────────┐   │
+│  │ Mission Control  │◄────────►│    OpenClaw Gateway      │   │
+│  │   (Next.js)      │   WS     │  (AI Agent Runtime)       │   │
+│  │   Port 4000      │          │  Port 18789               │   │
+│  └────────┬─────────┘          └───────────┬──────────────┘   │
+│           │                                │                   │
+│           ▼                                ▼                   │
+│  ┌─────────────────┐          ┌──────────────────────────┐   │
+│  │     SQLite       │          │     AI Provider          │   │
+│  │    Database      │          │  (Anthropic / OpenAI)     │   │
+│  └─────────────────┘          └──────────────────────────┘   │
 └──────────────────────────────────────────────────────────────┘
 ```
 
-**Mission Control** = The dashboard you interact with (this project)
-**OpenClaw Gateway** = The AI runtime that executes tasks ([separate project](https://github.com/openclaw/openclaw))
+- **Mission Control** — This dashboard (Next.js UI and API).
+- **OpenClaw Gateway** — AI runtime that runs and executes tasks ([openclaw/openclaw](https://github.com/openclaw/openclaw)).
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 
-- **Node.js** v18+ ([download](https://nodejs.org/))
+- **Node.js** v18 or later — [nodejs.org](https://nodejs.org/)
 - **OpenClaw Gateway** — `npm install -g openclaw`
-- **AI API Key** — Anthropic (recommended), OpenAI, Google, or others via OpenRouter
+- **AI API key** — Anthropic (recommended), OpenAI, Google, or others via OpenRouter
 
-### Install
+### Installation
 
 ```bash
-# Clone
 git clone https://github.com/crshdn/mission-control.git
 cd mission-control
 
-# Install dependencies
 npm install
-
-# Configure
 cp .env.example .env.local
 ```
 
@@ -105,19 +86,19 @@ OPENCLAW_GATEWAY_URL=ws://127.0.0.1:18789
 OPENCLAW_GATEWAY_TOKEN=your-token-here
 ```
 
-> **Where to find the token:** Check `~/.openclaw/openclaw.json` under `gateway.token`
+The gateway token is in `~/.openclaw/openclaw.json` under `gateway.token`.
 
 ### Run
 
 ```bash
-# Start OpenClaw (separate terminal)
+# Terminal 1: start OpenClaw Gateway
 openclaw gateway start
 
-# Start Mission Control
+# Terminal 2: start Mission Control
 npm run dev
 ```
 
-Open **http://localhost:4000** — you're in! 🎉
+Then open **http://localhost:4000**.
 
 ### Production
 
@@ -128,33 +109,30 @@ npx next start -p 4000
 
 ---
 
-## 🐳 Docker
+## Docker
 
-You can run Mission Control in a container using the included `Dockerfile` and `docker-compose.yml`.
+Mission Control can run in Docker using the included `Dockerfile` and `docker-compose.yml`.
 
 ### Prerequisites
 
-- Docker Desktop (or Docker Engine + Compose plugin)
-- OpenClaw Gateway running locally or remotely
+- Docker Desktop, or Docker Engine with the Compose plugin
+- OpenClaw Gateway running on the host or another reachable host
 
 ### 1. Configure environment
-
-Create a `.env` file for Compose:
 
 ```bash
 cp .env.example .env
 ```
 
-Then set at least:
+Set at least:
 
 ```env
 OPENCLAW_GATEWAY_URL=ws://host.docker.internal:18789
 OPENCLAW_GATEWAY_TOKEN=your-token-here
 ```
 
-Notes:
-- Use `host.docker.internal` when OpenClaw runs on your host machine.
-- If OpenClaw is on another machine, set its reachable `ws://` or `wss://` URL instead.
+- Use `host.docker.internal` when the gateway runs on the host.
+- For a gateway on another machine, use its reachable `ws://` or `wss://` URL.
 
 ### 2. Build and start
 
@@ -164,106 +142,107 @@ docker compose up -d --build
 
 Open **http://localhost:4000**.
 
-### 3. Useful commands
+### 3. Common commands
 
 ```bash
 # View logs
 docker compose logs -f mission-control
 
-# Stop containers
+# Stop
 docker compose down
 
-# Stop and remove volumes (deletes SQLite/workspace data)
+# Stop and remove volumes (removes SQLite and workspace data)
 docker compose down -v
 ```
 
 ### Data persistence
 
 Compose uses named volumes:
-- `mission-control-data` for SQLite (`/app/data`)
-- `mission-control-workspace` for workspace files (`/app/workspace`)
+
+- `mission-control-data` — SQLite database (`/app/data`)
+- `mission-control-workspace` — Workspace files (`/app/workspace`)
 
 ---
 
-## 🎯 How It Works
+## How It Works
 
 ```
  CREATE          PLAN            ASSIGN          EXECUTE         DELIVER
 ┌────────┐    ┌────────┐    ┌────────────┐    ┌──────────┐    ┌────────┐
 │  New   │───►│  AI    │───►│   Agent    │───►│  Agent   │───►│  Done  │
-│  Task  │    │  Q&A   │    │  Created   │    │  Works   │    │  ✓     │
+│  Task  │    │  Q&A   │    │  Created   │    │  Works   │    │   ✓    │
 └────────┘    └────────┘    └────────────┘    └──────────┘    └────────┘
 ```
 
-1. **Create a Task** — Give it a title and description
-2. **AI Plans It** — The AI asks you clarifying questions to understand exactly what you need
-3. **Agent Assigned** — A specialized agent is auto-created based on your answers
-4. **Work Happens** — The agent writes code, browses the web, creates files — whatever's needed
-5. **Delivery** — Completed work shows up in Mission Control with deliverables
+1. **Create a task** — Enter title and description.
+2. **AI planning** — The AI asks clarifying questions to define scope and requirements.
+3. **Agent assignment** — A specialized agent is created from your answers.
+4. **Execution** — The agent performs the work (code, browsing, file operations, etc.).
+5. **Delivery** — Results and deliverables appear in Mission Control.
 
-### Task Flow
+### Task flow
 
 ```
 PLANNING → INBOX → ASSIGNED → IN PROGRESS → TESTING → REVIEW → DONE
 ```
 
-Drag tasks between columns or let the system auto-advance them.
+Tasks can be moved between columns manually or advanced automatically by the system.
 
 ---
 
-## ⚙️ Configuration
+## Configuration
 
-### Environment Variables
+### Environment variables
 
 | Variable | Required | Default | Description |
-|:---------|:--------:|:--------|:------------|
-| `OPENCLAW_GATEWAY_URL` | ✅ | `ws://127.0.0.1:18789` | WebSocket URL to OpenClaw Gateway |
-| `OPENCLAW_GATEWAY_TOKEN` | ✅ | — | Authentication token for OpenClaw |
-| `MC_API_TOKEN` | — | — | API auth token (enables auth middleware) |
-| `WEBHOOK_SECRET` | — | — | HMAC secret for webhook validation |
-| `DATABASE_PATH` | — | `./mission-control.db` | SQLite database location |
-| `WORKSPACE_BASE_PATH` | — | `~/Documents/Shared` | Base directory for workspace files |
-| `PROJECTS_PATH` | — | `~/Documents/Shared/projects` | Directory for project folders |
+|----------|:--------:|---------|-------------|
+| `OPENCLAW_GATEWAY_URL` | Yes | `ws://127.0.0.1:18789` | WebSocket URL of the OpenClaw Gateway |
+| `OPENCLAW_GATEWAY_TOKEN` | Yes | — | Authentication token for the gateway |
+| `MC_API_TOKEN` | No | — | API authentication (enables auth middleware) |
+| `WEBHOOK_SECRET` | No | — | HMAC secret for webhook signature verification |
+| `DATABASE_PATH` | No | `./mission-control.db` | Path to the SQLite database file |
+| `WORKSPACE_BASE_PATH` | No | `~/Documents/Shared` | Base directory for workspace files |
+| `PROJECTS_PATH` | No | `~/Documents/Shared/projects` | Directory for project folders |
 
-### Security (Production)
+### Security (production)
 
-Generate secure tokens:
+Generate strong values for production:
 
 ```bash
-# API authentication token
+# API token
 openssl rand -hex 32
 
-# Webhook signature secret
+# Webhook secret
 openssl rand -hex 32
 ```
 
 Add to `.env.local`:
 
 ```env
-MC_API_TOKEN=your-64-char-hex-token
-WEBHOOK_SECRET=your-64-char-hex-token
+MC_API_TOKEN=<your-64-char-hex-token>
+WEBHOOK_SECRET=<your-64-char-hex-token>
 ```
 
 When `MC_API_TOKEN` is set:
-- External API calls require `Authorization: Bearer <token>`
-- Browser UI works automatically (same-origin requests are allowed)
-- SSE streams accept token as query param
 
-See [PRODUCTION_SETUP.md](PRODUCTION_SETUP.md) for the full production guide.
+- External API requests must send `Authorization: Bearer <token>`
+- Same-origin browser requests continue to work
+- SSE streams accept the token as a query parameter
+
+See [PRODUCTION_SETUP.md](PRODUCTION_SETUP.md) for full production guidance.
 
 ---
 
-## 🌐 Multi-Machine Setup
+## Multi-Machine Setup
 
-Run Mission Control on one machine and OpenClaw on another:
+Mission Control and OpenClaw can run on different machines. Point Mission Control at the gateway host:
 
 ```env
-# Point to the remote machine
 OPENCLAW_GATEWAY_URL=ws://YOUR_SERVER_IP:18789
 OPENCLAW_GATEWAY_TOKEN=your-shared-token
 ```
 
-### With Tailscale (Recommended)
+### Tailscale (recommended for remote)
 
 ```env
 OPENCLAW_GATEWAY_URL=wss://your-machine.tailnet-name.ts.net
@@ -272,28 +251,28 @@ OPENCLAW_GATEWAY_TOKEN=your-shared-token
 
 ---
 
-## 🗄 Database
+## Database
 
-SQLite database auto-created at `./mission-control.db`.
+The SQLite database is created automatically at `./mission-control.db`.
 
 ```bash
-# Reset (start fresh)
+# Reset database
 rm mission-control.db
 
-# Inspect
+# List tables
 sqlite3 mission-control.db ".tables"
 ```
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 mission-control/
 ├── src/
-│   ├── app/                    # Next.js pages & API routes
+│   ├── app/                    # Next.js pages and API routes
 │   │   ├── api/
-│   │   │   ├── tasks/          # Task CRUD + planning + dispatch
+│   │   │   ├── tasks/          # Task CRUD, planning, dispatch
 │   │   │   ├── agents/         # Agent management
 │   │   │   ├── openclaw/       # Gateway proxy endpoints
 │   │   │   └── webhooks/       # Agent completion webhooks
@@ -301,187 +280,71 @@ mission-control/
 │   │   └── workspace/[slug]/   # Workspace dashboard
 │   ├── components/             # React components
 │   │   ├── MissionQueue.tsx    # Kanban board
-│   │   ├── PlanningTab.tsx     # AI planning interface
+│   │   ├── PlanningTab.tsx     # AI planning UI
 │   │   ├── AgentsSidebar.tsx   # Agent panel
 │   │   ├── LiveFeed.tsx        # Real-time events
 │   │   └── TaskModal.tsx       # Task create/edit
 │   └── lib/
-│       ├── db/                 # SQLite + migrations
-│       ├── openclaw/           # Gateway client + device identity
+│       ├── db/                 # SQLite and migrations
+│       ├── openclaw/           # Gateway client, device identity
 │       ├── validation.ts       # Zod schemas
 │       └── types.ts            # TypeScript types
-├── scripts/                    # Bridge & hook scripts
-├── src/middleware.ts            # Auth middleware
+├── scripts/                    # Bridge and hook scripts
+├── src/middleware.ts           # Auth middleware
 ├── .env.example                # Environment template
 └── CHANGELOG.md                # Version history
 ```
 
 ---
 
-## 🔧 Troubleshooting
+## Troubleshooting
 
 <details>
-<summary><strong>Can't connect to OpenClaw Gateway</strong></summary>
+<summary><strong>Cannot connect to OpenClaw Gateway</strong></summary>
 
-1. Check OpenClaw is running: `openclaw gateway status`
-2. Verify URL and token in `.env.local`
-3. Check firewall isn't blocking port 18789
+1. Confirm the gateway is running: `openclaw gateway status`
+2. Check `OPENCLAW_GATEWAY_URL` and `OPENCLAW_GATEWAY_TOKEN` in `.env.local`
+3. Ensure port 18789 is not blocked by the firewall
 </details>
 
 <details>
-<summary><strong>Planning questions not loading</strong></summary>
+<summary><strong>Planning questions do not load</strong></summary>
 
-1. Check OpenClaw logs: `openclaw gateway logs`
-2. Verify your AI API key is valid
-3. Refresh and click the task again
+1. Inspect gateway logs: `openclaw gateway logs`
+2. Confirm the AI API key is valid and has quota
+3. Reload the page and open the task again
 </details>
 
 <details>
 <summary><strong>Port 4000 already in use</strong></summary>
 
+**Linux / macOS:**
+
 ```bash
 lsof -i :4000
 kill -9 <PID>
+```
+
+**Windows (PowerShell):**
+
+```powershell
+netstat -ano | findstr :4000
+taskkill /PID <PID> /F
 ```
 </details>
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit your changes: `git commit -m 'feat: add amazing feature'`
-4. Push: `git push origin feature/amazing-feature`
+2. Create a branch: `git checkout -b feature/your-feature`
+3. Commit changes: `git commit -m 'feat: description'`
+4. Push: `git push origin feature/your-feature`
 5. Open a Pull Request
 
 ---
 
-## 👏 Contributors
+## License
 
-Mission Control is built by a growing community. Thank you to everyone who has contributed!
-
-<table>
-  <tr>
-    <td align="center">
-      <a href="https://github.com/superlowburn">
-        <img src="https://github.com/superlowburn.png?size=80" width="80" height="80" style="border-radius:50%" alt="Steve" /><br />
-        <sub><b>Steve</b></sub>
-      </a><br />
-      <sub>Device Identity</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/rchristman89">
-        <img src="https://github.com/rchristman89.png?size=80" width="80" height="80" style="border-radius:50%" alt="Ryan Christman" /><br />
-        <sub><b>Ryan Christman</b></sub>
-      </a><br />
-      <sub>Port Configuration</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/nicozefrench">
-        <img src="https://github.com/nicozefrench.png?size=80" width="80" height="80" style="border-radius:50%" alt="nicozefrench" /><br />
-        <sub><b>nicozefrench</b></sub>
-      </a><br />
-      <sub>ARIA Hooks</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/misterdas">
-        <img src="https://github.com/misterdas.png?size=80" width="80" height="80" style="border-radius:50%" alt="GOPAL" /><br />
-        <sub><b>GOPAL</b></sub>
-      </a><br />
-      <sub>Node v25 Support</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <a href="https://github.com/joralemarti">
-        <img src="https://github.com/joralemarti.png?size=80" width="80" height="80" style="border-radius:50%" alt="Jorge Martinez" /><br />
-        <sub><b>Jorge Martinez</b></sub>
-      </a><br />
-      <sub>Orchestration</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/niks918">
-        <img src="https://github.com/niks918.png?size=80" width="80" height="80" style="border-radius:50%" alt="Nik" /><br />
-        <sub><b>Nik</b></sub>
-      </a><br />
-      <sub>Planning & Dispatch</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/gmb9000">
-        <img src="https://github.com/gmb9000.png?size=80" width="80" height="80" style="border-radius:50%" alt="Michael G" /><br />
-        <sub><b>Michael G</b></sub>
-      </a><br />
-      <sub>Usage Dashboard</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/Z8Medina">
-        <img src="https://github.com/Z8Medina.png?size=80" width="80" height="80" style="border-radius:50%" alt="Z8Medina" /><br />
-        <sub><b>Z8Medina</b></sub>
-      </a><br />
-      <sub>Metabase Integration</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <a href="https://github.com/markphelps">
-        <img src="https://github.com/markphelps.png?size=80" width="80" height="80" style="border-radius:50%" alt="Mark Phelps" /><br />
-        <sub><b>Mark Phelps</b></sub>
-      </a><br />
-      <sub>Gateway Agent Discovery 💡</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/muneale">
-        <img src="https://github.com/muneale.png?size=80" width="80" height="80" style="border-radius:50%" alt="Alessio" /><br />
-        <sub><b>Alessio</b></sub>
-      </a><br />
-      <sub>Docker Support</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/JamesTsetsekas">
-        <img src="https://github.com/JamesTsetsekas.png?size=80" width="80" height="80" style="border-radius:50%" alt="James Tsetsekas" /><br />
-        <sub><b>James Tsetsekas</b></sub>
-      </a><br />
-      <sub>Planning Flow Fixes</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/nice-and-precise">
-        <img src="https://github.com/nice-and-precise.png?size=80" width="80" height="80" style="border-radius:50%" alt="nice-and-precise" /><br />
-        <sub><b>nice-and-precise</b></sub>
-      </a><br />
-      <sub>Agent Protocol Docs</sub>
-    </td>
-  </tr>
-</table>
-
----
-
-## ⭐ Star History
-
-<a href="https://www.star-history.com/#crshdn/mission-control&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=crshdn/mission-control&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=crshdn/mission-control&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=crshdn/mission-control&type=Date" width="600" />
-  </picture>
-</a>
-
----
-
-## 📜 License
-
-MIT License — see [LICENSE](LICENSE) for details.
-
----
-
-## 🙏 Acknowledgments
-
-- Powered by [OpenClaw](https://github.com/openclaw/openclaw) — the AI agent runtime
-- Built with [Next.js](https://nextjs.org/), [Tailwind CSS](https://tailwindcss.com/), and [SQLite](https://www.sqlite.org/)
-- AI by [Anthropic](https://anthropic.com/), [OpenAI](https://openai.com/), and others
-
----
-
-<p align="center">
-  <strong>Happy orchestrating!</strong> 🚀
-</p>
+MIT. See the repository for details.

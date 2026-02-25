@@ -1,12 +1,16 @@
+name: mission-control
+
 services:
   mission-control:
     container_name: mission-control
+    image: mission-control:latest
     build:
       context: .
       dockerfile: Dockerfile
-    image: mission-control:latest
     ports:
-      - "4000:4000"
+      - target: 4000
+        published: 4000
+        protocol: tcp
     env_file:
       - path: .env
         required: false
@@ -15,13 +19,29 @@ services:
       DATABASE_PATH: /app/data/mission-control.db
       WORKSPACE_BASE_PATH: /app/workspace
       PROJECTS_PATH: /app/workspace/projects
-      # Set this if OpenClaw runs on the host machine:
+      # Uncomment when OpenClaw runs on the host:
       # OPENCLAW_GATEWAY_URL: ws://host.docker.internal:18789
     volumes:
       - mission-control-data:/app/data
       - mission-control-workspace:/app/workspace
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/events').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
     restart: unless-stopped
+    labels:
+      - "com.mission-control.description=Mission Control application"
+      - "com.mission-control.managed-by=docker-compose"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   mission-control-data:
+    name: mission-control-data
   mission-control-workspace:
+    name: mission-control-workspace
